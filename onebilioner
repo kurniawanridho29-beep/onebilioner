@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis One Bilioner</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Kuis One Bilioner</h1>
+        <div id="quiz-area">
+            <h2 id="question">Pertanyaan akan muncul di sini...</h2>
+            <div id="answer-buttons" class="btn-grid">
+                </div>
+            <button id="next-button" class="start-btn" style="display: none;">Lanjut Pertanyaan</button>
+        </div>
+        <div id="result-area" class="hide">
+            <h2>Game Berakhir!</h2>
+            <p id="final-score"></p>
+            <button id="restart-button" class="start-btn">Main Lagi</button>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
+body {
+    background-color: #1a1a2e; /* Latar Belakang Gelap */
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.container {
+    width: 90%;
+    max-width: 800px;
+    padding: 30px;
+    background-color: #0f3460; /* Warna Biru Tua */
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    text-align: center;
+}
+
+h1 {
+    color: #ffc107; /* Warna Emas */
+    margin-bottom: 20px;
+}
+
+#quiz-area {
+    padding: 20px 0;
+}
+
+#question {
+    font-size: 1.5em;
+    margin-bottom: 30px;
+}
+
+.btn-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.btn {
+    background-color: #16213e;
+    color: white;
+    padding: 15px;
+    border: 2px solid #ffc107;
+    border-radius: 8px;
+    font-size: 1.1em;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+.btn:hover:not(.correct):not(.wrong) {
+    background-color: #21325e;
+}
+
+.btn.correct {
+    background-color: #28a745; /* Hijau */
+    border-color: #28a745;
+}
+
+.btn.wrong {
+    background-color: #dc3545; /* Merah */
+    border-color: #dc3545;
+}
+
+.start-btn {
+    font-size: 1.2em;
+    padding: 12px 25px;
+    margin-top: 30px;
+    background-color: #ffc107;
+    color: #1a1a2e;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.hide {
+    display: none;
+}
+// --- 1. DATA PERTANYAAN ---
+const questions = [
+    {
+        question: "Berapakah hasil dari 7 x 8?",
+        answers: [
+            { text: "54", correct: false },
+            { text: "56", correct: true },
+            { text: "64", correct: false },
+            { text: "49", correct: false }
+        ]
+    },
+    {
+        question: "Sungai terpanjang di dunia adalah...",
+        answers: [
+            { text: "Sungai Amazon", correct: false },
+            { text: "Sungai Yangtze", correct: false },
+            { text: "Sungai Nil", correct: true },
+            { text: "Sungai Mississippi", correct: false }
+        ]
+    },
+    {
+        question: "Planet manakah yang dikenal sebagai 'Planet Merah'?",
+        answers: [
+            { text: "Venus", correct: false },
+            { text: "Mars", correct: true },
+            { text: "Jupiter", correct: false },
+            { text: "Saturnus", correct: false }
+        ]
+    }
+    // TAMBAHKAN PERTANYAAN LAIN DI SINI
+];
+
+// --- 2. VARIABEL GAME ---
+let currentQuestionIndex = 0;
+let score = 0;
+
+// --- 3. ELEMEN DOM ---
+const questionElement = document.getElementById('question');
+const answerButtonsElement = document.getElementById('answer-buttons');
+const nextButton = document.getElementById('next-button');
+const quizArea = document.getElementById('quiz-area');
+const resultArea = document.getElementById('result-area');
+const finalScoreElement = document.getElementById('final-score');
+const restartButton = document.getElementById('restart-button');
+
+// --- 4. FUNGSI UTAMA ---
+
+function startGame() {
+    currentQuestionIndex = 0;
+    score = 0;
+    resultArea.classList.add('hide');
+    quizArea.classList.remove('hide');
+    nextButton.style.display = 'none';
+    showQuestion();
+}
+
+function showQuestion() {
+    resetState();
+    const currentQuestion = questions[currentQuestionIndex];
+    questionElement.innerText = `Pertanyaan ${currentQuestionIndex + 1}: ${currentQuestion.question}`;
+
+    currentQuestion.answers.forEach(answer => {
+        const button = document.createElement('button');
+        button.innerText = answer.text;
+        button.classList.add('btn');
+        if (answer.correct) {
+            button.dataset.correct = answer.correct;
+        }
+        button.addEventListener('click', selectAnswer);
+        answerButtonsElement.appendChild(button);
+    });
+}
+
+function resetState() {
+    nextButton.style.display = 'none';
+    while (answerButtonsElement.firstChild) {
+        answerButtonsElement.removeChild(answerButtonsElement.firstChild);
+    }
+}
+
+function selectAnswer(e) {
+    const selectedButton = e.target;
+    const correct = selectedButton.dataset.correct === "true";
+
+    // Non-aktifkan semua tombol setelah jawaban dipilih
+    Array.from(answerButtonsElement.children).forEach(button => {
+        button.removeEventListener('click', selectAnswer);
+        if (button.dataset.correct === "true") {
+            button.classList.add('correct');
+        } else {
+            button.classList.add('wrong');
+        }
+    });
+    
+    // Periksa jawaban dan update skor
+    if (correct) {
+        score++;
+        selectedButton.classList.remove('wrong'); // Hilangkan warna merah jika salah karena logika atas
+        selectedButton.classList.add('correct');
+        // Tambahkan efek visual kemenangan/suara di sini
+    } else {
+        selectedButton.classList.add('wrong');
+        // Tambahkan efek visual kekalahan/suara di sini
+    }
+
+    // Tampilkan tombol "Lanjut"
+    if (currentQuestionIndex < questions.length - 1) {
+        nextButton.style.display = 'block';
+    } else {
+        setTimeout(endGame, 1500); // Tunda sedikit sebelum game berakhir
+    }
+}
+
+function handleNextButton() {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < questions.length) {
+        showQuestion();
+    } else {
+        endGame();
+    }
+}
+
+function endGame() {
+    quizArea.classList.add('hide');
+    resultArea.classList.remove('hide');
+    finalScoreElement.innerText = `Anda berhasil menjawab ${score} dari ${questions.length} pertanyaan dengan benar!`;
+}
+
+// --- 5. EVENT LISTENERS ---
+nextButton.addEventListener('click', handleNextButton);
+restartButton.addEventListener('click', startGame);
+
+// --- 6. INISIALISASI ---
+startGame();
